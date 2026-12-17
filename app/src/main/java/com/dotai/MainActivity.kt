@@ -28,7 +28,7 @@ class MainActivity : Activity() {
         urlInput = EditText(this).apply {
             hint = "Paste or share a webpage URL"
             setText(intent?.getStringExtra(Intent.EXTRA_TEXT) ?: "")
-            singleLine = true
+            setSingleLine(true)
         }
         layout.addView(urlInput)
         layout.addView(Button(this).apply {
@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         layout.addView(Button(this).apply {
             text = "Show floating dot"
             setOnClickListener {
-                if (Settings.canDrawOverlays(this)) startService(Intent(this, FloatingDotService::class.java))
+                if (Settings.canDrawOverlays(this@MainActivity)) startService(Intent(this@MainActivity, FloatingDotService::class.java))
                 else urlInput.error = "Allow floating-window permission first"
             }
         })
