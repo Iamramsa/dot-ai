@@ -9,12 +9,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          # Resolve the branch ref directly rather than the event's commit SHA.
-          ref: refs/heads/main
-          fetch-depth: 0
+      - name: Download source archive
+        run: |
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/Iamramsa/dot-ai/tar.gz/refs/heads/main \
+            | tar -xz --strip-components=1
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
