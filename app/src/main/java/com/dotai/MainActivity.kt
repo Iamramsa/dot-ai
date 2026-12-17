@@ -2,9 +2,7 @@ package com.dotai
 
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -21,13 +19,12 @@ class MainActivity : Activity() {
         }
         layout.addView(TextView(this).apply { text = "Dot AI"; textSize = 28f })
         layout.addView(TextView(this).apply {
-            text = "A small AI companion for whatever you're reading. Share a link here, or enable the floating dot."
+            text = "Share an article or webpage link to Dot AI for a quick brief."
             textSize = 15f
             setPadding(0, 12, 0, 24)
         })
         urlInput = EditText(this).apply {
-            hint = "Paste or share a webpage URL"
-            setText(intent?.getStringExtra(Intent.EXTRA_TEXT) ?: "")
+            hint = "Paste a webpage URL or share a link"
             setSingleLine(true)
         }
         layout.addView(urlInput)
@@ -35,33 +32,29 @@ class MainActivity : Activity() {
             text = "Brief this link"
             setOnClickListener { openBrief(urlInput.text.toString().trim()) }
         })
-        layout.addView(Button(this).apply {
-            text = "Allow floating dot"
-            setOnClickListener {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-            }
-        })
-        layout.addView(Button(this).apply {
-            text = "Enable screen-context access"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        })
-        layout.addView(Button(this).apply {
-            text = "Show floating dot"
-            setOnClickListener {
-                if (Settings.canDrawOverlays(this@MainActivity)) startService(Intent(this@MainActivity, FloatingDotService::class.java))
-                else urlInput.error = "Allow floating-window permission first"
-            }
-        })
         layout.addView(TextView(this).apply {
-            text = "\nPrivacy: screen-context access is optional. Dot AI checks visible text only after you tap the bubble; it does not continuously capture screenshots."
-            textSize = 12f
+            text = "\nHow to use: In your browser or another app, tap Share and choose Dot AI. You can also paste a link above.\n\nPrivacy: Dot AI only receives the text or link you explicitly share with it. This test build does not request accessibility or floating-window access."
+            textSize = 13f
+            setPadding(0, 24, 0, 0)
         })
         setContentView(layout)
+        urlInput.setText(sharedText(intent))
     }
 
-    private fun openBrief(url: String) {
-        if (!url.startsWith("https://") && !url.startsWith("http://")) {
-            urlInput.error = "Enter a valid http(s) URL"
+    private fun sharedText(source: Intent?): String {
+        if (source == null) return ""
+        return when (source.action) {
+            Intent.ACTION_SEND -> source.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+            Intent.ACTION_VIEW -> source.dataString.orEmpty()
+            else -> source.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+        }
+    }
+
+    private fun openBrief(rawText: String) {
+        val url = Regex("https?://[^\\s<>\\\"']+")
+            .find(rawText)?.value?.trimEnd('.', ',', ')', ']', '!')
+        if (url.isNullOrBlank()) {
+            urlInput.error = "Share or enter a valid http(s) webpage link"
             return
         }
         startActivity(Intent(this, BriefActivity::class.java).putExtra("url", url))
