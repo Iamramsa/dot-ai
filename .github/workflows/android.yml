@@ -11,6 +11,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          # Resolve the branch ref directly rather than the event's commit SHA.
+          ref: refs/heads/main
+          fetch-depth: 0
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
