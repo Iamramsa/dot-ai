@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dot AI</string>
+    <string name="accessibility_description">Reads visible interface text only when you tap the Dot AI bubble, to look for a webpage URL. It does not record your screen.</string>
+</resources>
