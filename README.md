@@ -1,18 +1,32 @@
-# Dot AI — Android starter
+# Dot AI
 
-A lightweight Android companion with a draggable floating dot for quick webpage briefs.
+Android share-to-brief companion. Share a public article link to Dot AI and receive a concise AI brief.
 
-## MVP scope
-- Draggable Android floating overlay.
-- User-triggered attempt to detect a visible URL through an optional Accessibility Service.
-- Android Share sheet fallback for apps that do not expose their URL.
-- Briefing screen scaffold.
+## Current build
+The Android app sends the shared URL to a backend endpoint configured in the app. The backend fetches readable page text and calls the OpenAI Responses API. The OpenAI API key is kept server-side and must never be placed in the APK.
 
-## Current status
-This is an early development scaffold, not a finished app. Webpage extraction and AI summarisation are not connected yet. A successful APK build confirms the Android project compiles; it does not mean AI briefs are live.
+## Backend setup (Cloudflare Workers)
+1. Create a Worker in the Cloudflare dashboard.
+2. Paste the contents of `backend/worker.js` into the Worker editor and deploy.
+3. In Worker Settings → Variables and Secrets, add a secret named `OPENAI_API_KEY` containing an OpenAI API key with API billing enabled.
+4. Optionally add a text variable `OPENAI_MODEL` (default is `gpt-5-mini`).
+5. Copy the Worker HTTPS URL (for example, `https://your-worker.your-subdomain.workers.dev`).
 
-## Build
-GitHub Actions builds a debug APK on every push to the main branch. Open the Actions tab, select the latest Build Dot AI APK run, and download the dot-ai-debug-apk artifact.
+The ChatGPT subscription does not include OpenAI API usage; API billing is separate. Do not share the secret key in chat or put it in Android source code.
+
+## Android app setup
+1. Install the latest debug APK.
+2. Open Dot AI and paste the Worker HTTPS URL into “AI service URL”.
+3. Tap “Save AI service URL”.
+4. In a browser, open a public article, tap Share → Dot AI.
+5. The app should display the brief.
+
+## Limitations
+- This is an early test build, not a production release.
+- Some publisher sites block automated extraction, require login, or render article text only with JavaScript. Those pages may fail.
+- The current extractor is deliberately simple; it works best on public HTML articles.
+- The backend rejects obvious local/private host forms and validates redirects, but a production service should add stronger DNS/IP egress controls, rate limiting, abuse protection, and privacy controls before public deployment.
+- AI-generated briefs can omit details or make mistakes. Check the original article for important decisions.
 
 ## Privacy
-Accessibility access is optional and powerful. The service is designed to inspect visible UI only after the user taps the floating dot. It does not continuously log or transmit screen contents. Android may not expose URLs in every app; use Share → Dot AI as the fallback.
+Only URLs explicitly shared by the user are processed. The backend sends extracted article text to the configured OpenAI API. The request sets `store: false`; hosting and API providers may still process requests under their applicable terms.
